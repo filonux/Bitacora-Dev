@@ -22,7 +22,7 @@ test('T10.1 describe() lista todas las operaciones', async () => {
   assert.deepEqual([...listed].sort(), [...exposed].sort());
   for (const must of ['createProject', 'updateProject', 'deleteProject', 'addVersion', 'updateVersion', 'setText', 'setStyle', 'renumberVersions', 'proposeRenumber', 'acceptRenumber', 'save', 'backup', 'exportProject', 'importDatabase']) assert.ok(listed.includes(must), `falta ${must}`);
   assert.ok(r.d.operations.every((o) => o.description.length > 10));
-  assert.equal(r.d.version, '3.2.2');
+  assert.equal(r.d.version, '4.0.0');
   assert.equal(r.frozen, true);
   await ctx.close();
 });

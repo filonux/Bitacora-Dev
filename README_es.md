@@ -4,21 +4,23 @@
 
 **Español** · [English](README.md)
 
-![HTML](https://img.shields.io/badge/HTML-5-E34F26?logo=html5&logoColor=white) ![Local first](https://img.shields.io/badge/local--first-s%C3%AD-2f8c5b) ![ES / EN](https://img.shields.io/badge/ES%20%2F%20EN-biling%C3%BCe-49a86e) ![Versión](https://img.shields.io/badge/versi%C3%B3n-3.2.2-2f8c5b)
+![HTML](https://img.shields.io/badge/HTML-5-E34F26?logo=html5&logoColor=white) ![Local first](https://img.shields.io/badge/local--first-s%C3%AD-2f8c5b) ![ES / EN](https://img.shields.io/badge/ES%20%2F%20EN-biling%C3%BCe-49a86e) ![Versión](https://img.shields.io/badge/versi%C3%B3n-4.0.0-2f8c5b)
 
 Un cuaderno de bitácora para proyectos que cambian con el tiempo: guarda qué hiciste y por qué, no solo el estado final. Funciona en el navegador, está pensado para trabajar en local y la IA es opcional.
 
-Versión actual: **3.2.2**
+Versión actual: **4.0.0**
 
 🎬 [Ver la demo](assets/demo/demo.mp4)
 
-https://github.com/user-attachments/assets/da04d667-42a6-42eb-8357-f1dfb23f940c
+https://github.com/user-attachments/assets/1a1ea373-bc86-4983-ab29-dd277ee62225
 
-🎬 [Ver la demo con IA](assets/demo/demo-AI.mp4): una inteligencia artificial utilizando el programa, que a su vez está conectado con modelos locales de bajos recursos.
+🎬 [Ver la demo 2](assets/demo/demo-2.mp4)
 
-https://github.com/user-attachments/assets/5a83de30-021e-4726-88cc-e9851051f254
+🎬 [Ver la demo con IA](assets/demo/demo-AI.mp4) (en inglés): una inteligencia artificial utilizando el programa, que a su vez está conectado con modelos locales de bajos recursos.
 
-## Novedades de la 3.2.2
+https://github.com/user-attachments/assets/1480ff3f-7424-4d92-b5e4-ee5f292d4fb8
+
+## Novedades de la 4.0.0
 
 **Nuevo**
 
@@ -28,13 +30,14 @@ https://github.com/user-attachments/assets/5a83de30-021e-4726-88cc-e9851051f254
 - Botón **Ayuda** con un tutorial integrado en español e inglés.
 - **Formato de texto por fragmento:** fuente (Sans, Serif o Mono), tamaño, negrita, cursiva, subrayado y tachado sobre cualquier trozo de texto seleccionado (o sobre lo que escribas a continuación). El texto sigue siendo texto plano. Además, las áreas de texto se redimensionan con fluidez al escribir o pegar.
 - **Renumerar versiones** (panel de IA): el asistente propone una numeración nueva y no cambia nada hasta que pulsas **Aceptar**. Se conservan las reversiones y el cambio puede deshacerse; **Otro esquema** pide una propuesta distinta. Los esquemas rápidos y los pares como «1.2 => 2.0» se calculan en local, sin IA.
-- **El asistente maneja el programa** (panel de IA): ejecuta al pedirlo lo que hace la interfaz —exportar, copias, proyectos, notas y su formato, análisis, búsqueda, pendientes, deshacer, renumerar, ajustes...— y deja el resultado a la vista. Borrar, reemplazar texto, quitar la IA, renumerar y exportar las APIs sin cifrar piden confirmación.
+- **El asistente maneja el programa** (panel de IA): ejecuta al pedirlo lo que hace la interfaz —exportar, copias, proyectos, notas y su formato, análisis, búsqueda, pendientes, deshacer, renumerar, ajustes...— y deja el resultado a la vista. Borrar un proyecto o una nota, reemplazar texto, quitar la IA, renumerar y exportar las APIs sin cifrar piden confirmación; quitar un pendiente, no.
 - **Memoria del asistente:** botones **Importar memoria** y **Exportar memoria** en la cabecera del panel, para este proyecto o para todos.
 - **Perfil del modelo** (**Configuración**): con modelos pequeños (hasta ≈ 5B) el asistente manda peticiones cortas, de una sola tarea; **Automático** lo decide por el tamaño que indica el nombre del modelo, y **Compacto** o **Completo** lo fijan a mano.
 - **`window.BitacoraAPI`:** 49 operaciones para agentes y scripts, que lista `BitacoraAPI.describe()`. Cada control lleva un atributo `data-agent` estable y un `aria-label` único.
 - Flechas de desplazamiento rápido (▲ ▼) en la zona de notas.
 - Animaciones sutiles estilo terminal, desactivadas cuando el sistema pide reducir el movimiento (`prefers-reduced-motion`).
 - **Historiales largos por tandas** (panel de IA): cuando el historial no cabe en una petición, se envía en tandas consecutivas y equilibradas, cortadas entre versiones. Cada tanda recibe los hallazgos de la anterior, cada resultado aparece en el chat según termina (`Tanda 1 de 3 · 1.0 → 1.26`) y solo la respuesta final actualiza las tareas pendientes. Antes se descartaban las versiones más antiguas.
+- **Puente para agentes** (`#agent-bridge`): la página que abrió Bitácora Dev puede leer y escribir la bitácora y, con su propio permiso, hacer preguntas al asistente con `askAI`. Cada permiso se pide una vez en esta pestaña. Borrar un proyecto o una nota, renumerar y cualquier cambio de proveedor o de modelo de IA siguen esperando tu confirmación aquí; quitar un pendiente, no.
 
 **Cambiado**
 
@@ -216,7 +219,7 @@ El **autoguardado** guarda unos instantes después de cada cambio: viene activad
 
 Al importar un archivo cifrado, el programa lo detecta y pide la contraseña; una copia cifrada importada deja su contraseña para las siguientes. **Sin la contraseña no hay forma de abrir el archivo**: anótala en un lugar seguro. Sin Web Crypto (contexto no seguro) el cifrado no está disponible.
 
-**Versión y licencia.** Configuración muestra la versión de la app (`v3.2.2`) y el aviso de licencia, justo debajo del proveedor activo.
+**Versión y licencia.** Configuración muestra la versión de la app (`v4.0.0`) y el aviso de licencia, justo debajo del proveedor activo.
 
 ### Ayuda y comandos
 
@@ -236,7 +239,7 @@ Todo lo que hace la interfaz puede hacerlo un agente —o un script desde la con
 - `addVersion` y `setText` aceptan `marks` (`[{ from, to, b?, i?, u?, s?, font?, size? }]`, en caracteres) y `style` (formato de toda la nota): una nota completa con formato se escribe en una sola llamada. Con `setText` sustituyen el formato anterior y no se admiten con `append`; si algo no es válido, la nota no se toca.
 - Las operaciones que usan la IA (`analyzeChanges`, `askAI`, `rewriteText`) son asíncronas y devuelven `ai-not-configured` si no hay proveedor activo; `rewriteText` solo propone y `applyRewrite` aplica la propuesta por `messageId`.
 - Los controles de la interfaz llevan `data-agent` (más `data-target` cuando hay varios iguales) y un `aria-label` único, en español e inglés.
-- **Puente para la página que abrió Bitácora Dev** (`postMessage`). Una página que la abre con `window.open(url + '#agent-bridge')` —LinuxMint Scripter lo hace— puede usar 11 operaciones (`state`, `listProjects`, `getProject`, `listPending`, `selectVersion`, `createProject`, `addVersion`, `setText`, `addPending`, `setPending`, `editPending`) sin compartir su origen, también entre páginas `file://`. Está desactivado sin ese hash o sin `window.opener`, responde solo a la página que abrió la pestaña y pide permiso a la persona una vez (**Permitir** / **Cancelar**) por origen y por carga. Petición `{ type: 'bitacora-api', v: 1, id, op, args }`; respuesta `{ type: 'bitacora-api-result', v: 1, id, result }`, con el mismo `{ ok, data }` / `{ ok: false, error }` que `BitacoraAPI`. `op: 'hello'` no necesita permiso y devuelve `{ bridge: 1, version, operations }`. Sus propios códigos de error: `BRIDGE_OP_NOT_ALLOWED` (cualquier otra operación), `BRIDGE_DENIED` (la persona dijo que no; un nuevo `hello` vuelve a preguntar) y `BRIDGE_OTHER_TAB` (una escritura mientras hay otra pestaña de Bitácora Dev abierta: dos pestañas comparten el almacenamiento y se pisarían; las lecturas siguen funcionando).
+- **Puente para la página que abrió Bitácora Dev** (`postMessage`). Una página que la abre con `window.open(url + '#agent-bridge')` —LinuxMint Scripter lo hace— puede usar 12 operaciones (`state`, `listProjects`, `getProject`, `listPending`, `selectVersion`, `createProject`, `addVersion`, `setText`, `addPending`, `setPending`, `editPending`, `askAI`) sin compartir su origen, también entre páginas `file://`. Está desactivado sin ese hash o sin `window.opener`, responde solo a la página que abrió la pestaña y pide permiso a la persona una vez (**Permitir** / **Cancelar**) por origen y por carga. `askAI` tiene su propio permiso, que se pide en su primer uso: hace una pregunta al asistente como lo hace el chat, con tu modelo de IA, y el asistente puede operar la aplicación (borrar un proyecto o una nota, renumerar y cambiar el proveedor o el modelo de IA te lo siguen pidiendo en esta pestaña; quitar un pendiente, no). Así un agente con modelo propio puede hablar con el de Bitácora Dev; sin modelo aquí, `askAI` responde `ai-not-configured` y el agente hace el trabajo él mismo con las otras operaciones. Petición `{ type: 'bitacora-api', v: 1, id, op, args }`; respuesta `{ type: 'bitacora-api-result', v: 1, id, result }`, con el mismo `{ ok, data }` / `{ ok: false, error }` que `BitacoraAPI`. `op: 'hello'` no necesita permiso y devuelve `{ bridge: 1, version, operations }`. Sus propios códigos de error: `BRIDGE_OP_NOT_ALLOWED` (cualquier otra operación), `BRIDGE_DENIED` y `BRIDGE_AI_DENIED` (la persona dijo que no a los datos o al asistente; un nuevo `hello` vuelve a preguntar) y `BRIDGE_OTHER_TAB` (una escritura, `askAI` incluida, mientras hay otra pestaña de Bitácora Dev abierta: dos pestañas comparten el almacenamiento y se pisarían; las lecturas siguen funcionando).
 
 ```js
 const api = window.BitacoraAPI;

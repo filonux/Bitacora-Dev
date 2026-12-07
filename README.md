@@ -4,21 +4,23 @@
 
 **English** · [Español](README_es.md)
 
-![HTML](https://img.shields.io/badge/HTML-5-E34F26?logo=html5&logoColor=white) ![Local first](https://img.shields.io/badge/local--first-yes-2f8c5b) ![ES / EN](https://img.shields.io/badge/ES%20%2F%20EN-bilingual-49a86e) ![Version](https://img.shields.io/badge/version-3.2.2-2f8c5b)
+![HTML](https://img.shields.io/badge/HTML-5-E34F26?logo=html5&logoColor=white) ![Local first](https://img.shields.io/badge/local--first-yes-2f8c5b) ![ES / EN](https://img.shields.io/badge/ES%20%2F%20EN-bilingual-49a86e) ![Version](https://img.shields.io/badge/version-4.0.0-2f8c5b)
 
 A logbook for projects that change over time: it saves what you did and why, not just the final state. It runs in the browser, works locally and AI is optional.
 
-Current version: **3.2.2**
+Current version: **4.0.0**
 
 🎬 [Watch the demo](assets/demo/demo.mp4)
 
-https://github.com/user-attachments/assets/96ab2994-3f76-481f-a07a-c396ca9fd4fc
+https://github.com/user-attachments/assets/1a1ea373-bc86-4983-ab29-dd277ee62225
+
+🎬 [Watch demo 2](assets/demo/demo-2.mp4)
 
 🎬 [Watch the AI demo](assets/demo/demo-AI.mp4): an artificial intelligence using the program, which in turn is connected to low-resource local models.
 
 https://github.com/user-attachments/assets/1480ff3f-7424-4d92-b5e4-ee5f292d4fb8
 
-## What's new in 3.2.2
+## What's new in 4.0.0
 
 **New**
 
@@ -28,13 +30,14 @@ https://github.com/user-attachments/assets/1480ff3f-7424-4d92-b5e4-ee5f292d4fb8
 - **Help** button with a built-in tutorial in Spanish and English.
 - **Per-fragment text format:** font (Sans, Serif or Mono), size, bold, italic, underline and strikethrough on any selected piece of text (or on what you type next). The text itself stays plain text. Text areas also resize smoothly as you type or paste.
 - **Renumber versions** (AI panel): the assistant proposes a new numbering and nothing changes until you press **Accept**. Reverts are kept and the change can be undone; **Another scheme** asks for a different proposal. Quick schemes and pairs such as "1.2 => 2.0" are computed locally, without AI.
-- **The assistant operates the app** (AI panel): on request, it does what the interface does —export, backups, projects, notes and their formatting, analysis, search, pending tasks, undo, renumbering, settings...— and leaves the result in view. Deleting, replacing text, turning the AI off, renumbering and exporting the APIs unencrypted ask first.
+- **The assistant operates the app** (AI panel): on request, it does what the interface does —export, backups, projects, notes and their formatting, analysis, search, pending tasks, undo, renumbering, settings...— and leaves the result in view. Deleting a project or a note, replacing text, turning the AI off, renumbering and exporting the APIs unencrypted ask first; removing a pending task does not.
 - **Assistant memory:** **Import memory** and **Export memory** in the panel header, for this project or for all of them.
 - **Model profile** (**Settings**): with small models (up to ≈ 5B) the assistant sends short, single-task requests; **Automatic** decides from the size in the model name, and **Compact** or **Full** set it by hand.
 - **`window.BitacoraAPI`:** 49 operations for agents and scripts, listed by `BitacoraAPI.describe()`. Every control carries a stable `data-agent` attribute and a unique `aria-label`.
 - Quick-scroll arrows (▲ ▼) in the notes area.
 - Subtle terminal-style animations, switched off when the system asks for reduced motion (`prefers-reduced-motion`).
 - **Long histories in batches** (AI panel): when the history doesn't fit in one request, it is sent in consecutive, balanced batches cut between versions. Each batch receives the findings of the previous one, every result appears in the chat as it finishes (`Batch 1 of 3 · 1.0 → 1.26`) and only the final answer updates the pending tasks. Before, the oldest versions were dropped.
+- **Agent bridge** (`#agent-bridge`): the page that opened Dev Log can read and write the logbook and, with its own permission, put questions to the assistant with `askAI`. Each permission is asked once in this tab. Deleting a project or a note, renumbering and any change of AI provider or model still wait for your confirmation here; removing a pending task does not.
 
 **Changed**
 
@@ -216,7 +219,7 @@ Without a connected provider, this section is disabled and says so explicitly; t
 
 When you import an encrypted file the app detects it and asks for the password; importing an encrypted backup keeps its password for the next ones. **Without the password there is no way to open the file**: write it down somewhere safe. Without Web Crypto (an insecure context) encryption is unavailable.
 
-**Version and license.** Settings shows the app version (`v3.2.2`) and the license notice, right below the active provider.
+**Version and license.** Settings shows the app version (`v4.0.0`) and the license notice, right below the active provider.
 
 ### Help and commands
 
@@ -236,7 +239,7 @@ Everything the interface does can also be done by an agent — or a script from 
 - `addVersion` and `setText` accept `marks` (`[{ from, to, b?, i?, u?, s?, font?, size? }]`, in characters) and `style` (formatting for the whole note): a complete formatted note is written in one call. With `setText` they replace the previous formatting and are not allowed with `append`; if anything is invalid, the note is untouched.
 - The operations that use the AI (`analyzeChanges`, `askAI`, `rewriteText`) are asynchronous and return `ai-not-configured` when no provider is active; `rewriteText` only proposes, and `applyRewrite` applies the proposal by `messageId`.
 - Interface controls carry `data-agent` (plus `data-target` when several are alike) and a unique `aria-label`, in Spanish and English.
-- **Bridge for the page that opened Dev Log** (`postMessage`). A page that opens it with `window.open(url + '#agent-bridge')` — LinuxMint Scripter does — can use 11 operations (`state`, `listProjects`, `getProject`, `listPending`, `selectVersion`, `createProject`, `addVersion`, `setText`, `addPending`, `setPending`, `editPending`) without sharing its origin, also between `file://` pages. It is off without that hash or without a `window.opener`, answers only the page that opened the tab, and asks the person once (**Allow** / **Cancel**) per origin and per load. Request `{ type: 'bitacora-api', v: 1, id, op, args }`; answer `{ type: 'bitacora-api-result', v: 1, id, result }`, with the same `{ ok, data }` / `{ ok: false, error }` as `BitacoraAPI`. `op: 'hello'` needs no permission and returns `{ bridge: 1, version, operations }`. Its own error codes: `BRIDGE_OP_NOT_ALLOWED` (any other operation), `BRIDGE_DENIED` (the person said no; a new `hello` asks again) and `BRIDGE_OTHER_TAB` (a write while another Dev Log tab is open: two tabs share the storage and would overwrite each other; reads still work).
+- **Bridge for the page that opened Dev Log** (`postMessage`). A page that opens it with `window.open(url + '#agent-bridge')` — LinuxMint Scripter does — can use 12 operations (`state`, `listProjects`, `getProject`, `listPending`, `selectVersion`, `createProject`, `addVersion`, `setText`, `addPending`, `setPending`, `editPending`, `askAI`) without sharing its origin, also between `file://` pages. It is off without that hash or without a `window.opener`, answers only the page that opened the tab, and asks the person once (**Allow** / **Cancel**) per origin and per load. `askAI` has its own permission, asked at its first use: it puts a question to the assistant like the chat does, with your AI model, and the assistant can operate the app (deleting a project or a note, renumbering and changing the AI provider or model still ask you in this tab; removing a pending task does not). That is how an agent with a model of its own can talk to the one of Dev Log; without a model here, `askAI` answers `ai-not-configured` and the agent does the work itself with the other operations. Request `{ type: 'bitacora-api', v: 1, id, op, args }`; answer `{ type: 'bitacora-api-result', v: 1, id, result }`, with the same `{ ok, data }` / `{ ok: false, error }` as `BitacoraAPI`. `op: 'hello'` needs no permission and returns `{ bridge: 1, version, operations }`. Its own error codes: `BRIDGE_OP_NOT_ALLOWED` (any other operation), `BRIDGE_DENIED` and `BRIDGE_AI_DENIED` (the person said no to the data or to the assistant; a new `hello` asks again) and `BRIDGE_OTHER_TAB` (a write, `askAI` included, while another Dev Log tab is open: two tabs share the storage and would overwrite each other; reads still work).
 
 ```js
 const api = window.BitacoraAPI;
