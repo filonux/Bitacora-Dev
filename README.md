@@ -12,7 +12,7 @@ Current version: **3.2.2**
 
 🎬 [Watch the demo](assets/demo/demo.mp4)
 
-https://github.com/user-attachments/assets/1a1ea373-bc86-4983-ab29-dd277ee62225
+https://github.com/user-attachments/assets/2cd5ed4c-fc50-401b-9940-32c623f8a403
 
 🎬 [Watch the AI demo](assets/demo/demo-AI.mp4): an artificial intelligence using the program, which in turn is connected to low-resource local models.
 
