@@ -10,9 +10,9 @@ Un cuaderno de bitácora para proyectos que cambian con el tiempo: guarda qué h
 
 Versión actual: **4.0.0**
 
-🎬 [Ver la demo](assets/demo/demo.mp4)
+🎬 [Ver la demo](assets/demo/demo-1.mp4)
 
-https://github.com/user-attachments/assets/1a1ea373-bc86-4983-ab29-dd277ee62225
+https://github.com/user-attachments/assets/2ba2d608-2aa7-459e-a5f3-d9c07472b5fb
 
 🎬 [Ver la demo 2](assets/demo/demo-2.mp4)
 
