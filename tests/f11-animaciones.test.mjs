@@ -133,3 +133,11 @@ test('T11.5 Guardar, el diálogo de ayuda y la paleta tienen su efecto de entrad
   assert.ok(all.every((f) => f.iter === '1' && f.dur + f.delay <= 600), 'todos de una pasada y de menos de 600 ms');
   await ctx.close();
 });
+
+test('T11.6 rendimiento: sin desenfoque de fondo, sin transition implícita «all» y sin animar grid-template', () => {
+  const app = readApp();
+  assert.ok(!/backdrop-filter/.test(app), 'backdrop-filter repinta el fondo en cada fotograma de la entrada de diálogos y paleta');
+  assert.ok(!/transition:\s*[.\d]/.test(app), 'transition sin propiedad equivale a «all»: indicar las propiedades');
+  assert.ok(!/transition:[^;}]*\ball\b/.test(app), 'transition: all');
+  assert.ok(!/transition:[^;}]*grid-template/.test(app), 'animar grid-template-columns recalcula el layout de toda la página en cada fotograma');
+});

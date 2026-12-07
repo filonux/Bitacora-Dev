@@ -12,7 +12,7 @@ Current version: **3.2.2**
 
 🎬 [Watch the demo](assets/demo/demo.mp4)
 
-https://github.com/user-attachments/assets/2cd5ed4c-fc50-401b-9940-32c623f8a403
+https://github.com/user-attachments/assets/1a1ea373-bc86-4983-ab29-dd277ee62225
 
 🎬 [Watch the AI demo](assets/demo/demo-AI.mp4): an artificial intelligence using the program, which in turn is connected to low-resource local models.
 
@@ -236,6 +236,7 @@ Everything the interface does can also be done by an agent — or a script from 
 - `addVersion` and `setText` accept `marks` (`[{ from, to, b?, i?, u?, s?, font?, size? }]`, in characters) and `style` (formatting for the whole note): a complete formatted note is written in one call. With `setText` they replace the previous formatting and are not allowed with `append`; if anything is invalid, the note is untouched.
 - The operations that use the AI (`analyzeChanges`, `askAI`, `rewriteText`) are asynchronous and return `ai-not-configured` when no provider is active; `rewriteText` only proposes, and `applyRewrite` applies the proposal by `messageId`.
 - Interface controls carry `data-agent` (plus `data-target` when several are alike) and a unique `aria-label`, in Spanish and English.
+- **Bridge for the page that opened Dev Log** (`postMessage`). A page that opens it with `window.open(url + '#agent-bridge')` — LinuxMint Scripter does — can use 11 operations (`state`, `listProjects`, `getProject`, `listPending`, `selectVersion`, `createProject`, `addVersion`, `setText`, `addPending`, `setPending`, `editPending`) without sharing its origin, also between `file://` pages. It is off without that hash or without a `window.opener`, answers only the page that opened the tab, and asks the person once (**Allow** / **Cancel**) per origin and per load. Request `{ type: 'bitacora-api', v: 1, id, op, args }`; answer `{ type: 'bitacora-api-result', v: 1, id, result }`, with the same `{ ok, data }` / `{ ok: false, error }` as `BitacoraAPI`. `op: 'hello'` needs no permission and returns `{ bridge: 1, version, operations }`. Its own error codes: `BRIDGE_OP_NOT_ALLOWED` (any other operation), `BRIDGE_DENIED` (the person said no; a new `hello` asks again) and `BRIDGE_OTHER_TAB` (a write while another Dev Log tab is open: two tabs share the storage and would overwrite each other; reads still work).
 
 ```js
 const api = window.BitacoraAPI;
