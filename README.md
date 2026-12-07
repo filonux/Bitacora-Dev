@@ -16,6 +16,8 @@ https://github.com/user-attachments/assets/1a1ea373-bc86-4983-ab29-dd277ee62225
 
 🎬 [Watch demo 2](assets/demo/demo-2.mp4)
 
+https://github.com/user-attachments/assets/a6411d2f-62e4-454e-b92f-a692326ffa2e
+
 🎬 [Watch the AI demo](assets/demo/demo-AI.mp4): an artificial intelligence using the program, which in turn is connected to low-resource local models.
 
 https://github.com/user-attachments/assets/1480ff3f-7424-4d92-b5e4-ee5f292d4fb8
