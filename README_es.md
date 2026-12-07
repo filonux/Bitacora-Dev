@@ -16,6 +16,8 @@ https://github.com/user-attachments/assets/1a1ea373-bc86-4983-ab29-dd277ee62225
 
 🎬 [Ver la demo 2](assets/demo/demo-2.mp4)
 
+https://github.com/user-attachments/assets/e42a32c0-79ad-4fec-a7f6-32db7a542648
+
 🎬 [Ver la demo con IA](assets/demo/demo-AI.mp4) (en inglés): una inteligencia artificial utilizando el programa, que a su vez está conectado con modelos locales de bajos recursos.
 
 https://github.com/user-attachments/assets/1480ff3f-7424-4d92-b5e4-ee5f292d4fb8
