@@ -10,9 +10,9 @@ A logbook for projects that change over time: it saves what you did and why, not
 
 Current version: **4.0.0**
 
-🎬 [Watch the demo](assets/demo/demo.mp4)
+🎬 [Watch the demo](assets/demo/demo-1.mp4)
 
-https://github.com/user-attachments/assets/1a1ea373-bc86-4983-ab29-dd277ee62225
+https://github.com/user-attachments/assets/583515df-4bf5-42b2-af4e-2fe338e306c6
 
 🎬 [Watch demo 2](assets/demo/demo-2.mp4)
 
