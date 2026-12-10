@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { launch, openApp, makeDb, sampleProject, APP_URL } from './helpers.mjs';
+import { launch, openApp, makeDb, sampleProject, stored, APP_URL } from './helpers.mjs';
 import { pedir, confirmar } from './helpers-asistente.mjs';
 
 let browser, dir;
@@ -17,7 +17,7 @@ before(async () => {
 });
 after(async () => { await browser.close(); fs.rmSync(dir, { recursive: true, force: true }); });
 
-const OPS = ['state', 'listProjects', 'getProject', 'listPending', 'selectVersion', 'createProject', 'addVersion', 'setText', 'addPending', 'setPending', 'editPending', 'askAI'];
+const OPS = ['state', 'listProjects', 'getProject', 'listVersions', 'getVersion', 'getText', 'listPending', 'selectVersion', 'createProject', 'addVersion', 'setText', 'addPending', 'setPending', 'editPending', 'askAI'];
 const TXT = {
   es: { data: 'Permiso para un agente', ai: 'Permiso para preguntar al asistente', aiBody: /hacer preguntas y peticiones al asistente/, aiProvider: /cambia el proveedor o el modelo de IA/, provider: /cambiar el proveedor o el modelo de IA/, generic: /Pide confirmación/ },
   en: { data: 'Agent permission', ai: 'Permission to ask the assistant', aiBody: /put questions and requests to the assistant/, aiProvider: /changes the AI provider or model/, provider: /change the AI provider or model/, generic: /Needs confirmation/ },
@@ -60,7 +60,7 @@ const ask = (text) => ({ text, projectId: 'p1' });
 /** `p`, or 'sin respuesta' if it does not settle within `ms`: a hung bridge fails its assertion instead of the whole file. */
 const within = (p, ms = 3000) => Promise.race([p, new Promise((res) => setTimeout(() => res('sin respuesta'), ms))]);
 
-test('T84.1 hello no pide permiso y anuncia las 12 operaciones, askAI incluida', async () => {
+test('T84.1 hello no pide permiso y anuncia las 15 operaciones, askAI incluida', async () => {
   const { ctx, app, call, errors } = await openBridge();
   const r = await call('hello');
   assert.equal(r.ok, true);
@@ -432,5 +432,166 @@ test('T84.22 askAI por el puente con una acción que no pide confirmación deja 
   assert.deepEqual([meta.name, meta.state, meta.perm], ['search-projects', 'ok', 'auto'], 'la acción se ejecutó sin esperar a nadie');
   assert.equal(await onScreen(app, '#aiPanel'), false, 'sin tarjeta que esperar, el panel no se abre');
   assert.equal(await app.getAttribute('#aiToggle', 'aria-expanded'), 'false');
+  await ctx.close();
+});
+
+// The three reads of the bridge (listVersions, getVersion, getText): data permission only, same answer as BitacoraAPI, nothing touched on screen or in storage.
+const READ_SEED = () => makeDb({ projects: [sampleProject({ id: 'p1', n: 3, words: 60 }), sampleProject({ id: 'p2', name: 'Otro proyecto', n: 2, words: 10 })] });
+const screen = (app) => app.evaluate(() => JSON.stringify({ project: getProject()?.id ?? null, note: typeof selectedVersionId === 'undefined' ? 'sin-variable' : selectedVersionId, projectSearch: document.querySelector('#projectSearch').value, versionSearch: document.querySelector('#versionSearch')?.value ?? null }));
+/** What BitacoraAPI answers inside the Dev Log tab, as plain JSON (the bridge answer goes through the same JSON round trip below). */
+const direct = (app, op, args) => app.evaluate(async ([o, a]) => JSON.parse(JSON.stringify(await BitacoraAPI[o](a))), [op, args]);
+const json = (x) => JSON.parse(JSON.stringify(x));
+
+test('T84.23 listVersions, getVersion y getText piden solo el permiso de datos, una vez, y devuelven lo mismo que BitacoraAPI', async () => {
+  const { ctx, app, call, errors, aiRequests } = await openBridge({ seed: READ_SEED(), ai: AI });
+  const r = (op, args) => within(call(op, args));
+  const p = call('listVersions', { projectId: 'p1' });
+  assert.equal(await dialog(app), TXT.es.data, 'una lectura pide el permiso de datos, no el del asistente');
+  await allow(app);
+  const list = await p;
+  assert.equal(list.ok, true, JSON.stringify(list));
+  assert.deepEqual(list.data.map((v) => [v.id, v.index]), [['p1-v1', 1], ['p1-v2', 2], ['p1-v3', 3]]);
+  assert.deepEqual(json(list), await direct(app, 'listVersions', { projectId: 'p1' }));
+
+  const full = list.data;
+  const brief = (await r('listVersions', { projectId: 'p1', brief: true })).data;
+  assert.ok(full[0].instructions.length > 120 && 'marks' in full[0], 'sin brief: texto entero y marcas');
+  assert.equal(brief[0].instructions, full[0].instructions.slice(0, 120), 'brief corta el texto a 120 caracteres');
+  assert.equal('marks' in brief[0], false, 'brief quita las marcas');
+
+  const g = await r('getVersion', { id: 'p1-v2' });
+  assert.equal(g.ok, true, JSON.stringify(g));
+  assert.deepEqual([g.data.id, g.data.index, g.data.version, g.data.instructions, g.data.changeAnalyses], ['p1-v2', 2, '1.1', full[1].instructions, []]);
+  assert.deepEqual(json(g), await direct(app, 'getVersion', { id: 'p1-v2' }));
+
+  const t = await r('getText', { id: 'p1-v2' });
+  assert.deepEqual(t.data, { id: 'p1-v2', version: '1.1', text: full[1].instructions });
+  assert.deepEqual(json(t), await direct(app, 'getText', { id: 'p1-v2' }));
+
+  assert.equal((await r('getText', { id: 'p2-v1' })).ok, true, 'sin projectId busca la nota en todos los proyectos');
+  assert.equal((await r('getText', { id: 'p1-v2', projectId: 'p2' })).error?.code, 'version-not-found', 'con projectId solo busca en ese proyecto');
+  assert.equal((await r('listVersions', { projectId: 'no-existe' })).error?.code, 'project-not-found');
+  assert.equal((await r('getVersion', { id: 'no-existe' })).error?.code, 'version-not-found');
+  assert.equal((await r('getText', { id: 'no-existe' })).error?.code, 'version-not-found');
+
+  assert.equal(await open(app), 0, 'el permiso de datos no se vuelve a pedir');
+  assert.equal(aiRequests.length, 0);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('T84.24 las tres lecturas no cambian la pantalla ni lo guardado, ni al leer un proyecto que no es el abierto', async () => {
+  const { ctx, app, call, errors } = await openBridge({ seed: READ_SEED() });
+  const r = (op, args) => within(call(op, args));
+  const p = call('listProjects');
+  await dialog(app); await allow(app); await p;
+  const antes = { pantalla: await screen(app), guardado: await stored(app) };
+  for (const [op, args] of [['listVersions', { projectId: 'p2' }], ['listVersions', { projectId: 'p2', brief: true }], ['getVersion', { id: 'p2-v1' }], ['getText', { id: 'p2-v2' }]]) {
+    assert.equal((await r(op, args)).ok, true, op);
+  }
+  assert.deepEqual(await screen(app), antes.pantalla, 'ni proyecto, ni nota, ni cajas de búsqueda');
+  assert.deepEqual(await stored(app), antes.guardado, 'no escriben nada: ni notas ni ajustes ni fechas');
+  assert.equal(await open(app), 0);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('T84.25 rechazar el permiso en una de las tres lecturas da BRIDGE_DENIED en todas y no vuelve a preguntar', async () => {
+  const { ctx, app, call } = await openBridge({ seed: READ_SEED() });
+  const r = (op, args) => within(call(op, args));
+  const p = call('getText', { id: 'p1-v1' });
+  assert.equal(await dialog(app), TXT.es.data);
+  await cancel(app);
+  assert.equal((await p).error?.code, 'BRIDGE_DENIED');
+  assert.equal((await r('listVersions', { projectId: 'p1' })).error?.code, 'BRIDGE_DENIED');
+  assert.equal((await r('getVersion', { id: 'p1-v1' })).error?.code, 'BRIDGE_DENIED');
+  assert.equal(await open(app), 0);
+  await ctx.close();
+});
+
+test('T84.26 con otra pestaña de Bitácora Dev abierta las tres lecturas siguen y una escritura da BRIDGE_OTHER_TAB', async () => {
+  const { ctx, app, call } = await openBridge({ seed: READ_SEED() });
+  const r = (op, args) => within(call(op, args));
+  const p = call('listVersions', { projectId: 'p1' });
+  await dialog(app); await allow(app); await p;
+  const other = await ctx.newPage();
+  await other.goto(APP_URL);
+  await other.waitForFunction(() => document.readyState === 'complete' && typeof AgentBridge !== 'undefined');
+  const antes = await r('getText', { id: 'p1-v1' });
+  assert.equal(antes.ok, true, JSON.stringify(antes));
+  assert.equal((await r('listVersions', { projectId: 'p1', brief: true })).ok, true);
+  assert.equal((await r('getVersion', { id: 'p1-v1' })).ok, true);
+  assert.equal((await r('setText', { id: 'p1-v1', text: 'cambio' })).error?.code, 'BRIDGE_OTHER_TAB');
+  assert.deepEqual((await r('getText', { id: 'p1-v1' })).data, antes.data, 'la escritura rechazada no cambió la nota');
+  await other.close();
+  await ctx.close();
+});
+
+// Secrets stay in the app: no bridge answer carries an API key or the backup password, the operations that would carry them (Export APIs, backup...) are not on the list, and the model is not handed them either.
+test('T84.27 el puente nunca devuelve claves de API ni la contraseña de la copia: ni en sus 15 operaciones, ni en las que las llevarían (rechazadas), ni en lo que recibe el modelo', async () => {
+  const SECRETOS = ['sk-SECRETA-123', 'sk-ant-OTRA-456', 'clave-copia-1'];
+  const BLOQUEADAS = ['exportApis', 'backup', 'exportMemory', 'setSettings', 'setAIProvider', 'importApis', 'setApiEncryption', 'setBackupEncryption'];
+  const seed = makeDb({
+    projects: [sampleProject({ id: 'p1', n: 2 }), sampleProject({ id: 'p2', name: 'Otro proyecto', n: 1 })],
+    settings: { activeProvider: 'openai', providers: { openai: { key: SECRETOS[0], model: 'gpt-x' }, anthropic: { key: SECRETOS[1], model: 'claude-x' } }, encryptApiExport: true, encryptBackup: true, backupPassword: SECRETOS[2] },
+  });
+  const { ctx, app, call, errors, aiRequests } = await openBridge({ seed, ai: AI });
+  // The app keeps the secrets: without this, a seed it discards would make the test pass for nothing.
+  assert.deepEqual(await app.evaluate(() => [db.settings.providers.openai.key, db.settings.providers.anthropic.key, db.settings.backupPassword]), SECRETOS);
+  const answers = [];
+  const hear = async (op, args, title) => {
+    const p = call(op, args);
+    if (title) { assert.equal(await dialog(app), title, op); await allow(app); }
+    const x = await within(p);
+    answers.push([op, JSON.stringify(x)]);
+    return x;
+  };
+  let pendingId;
+  for (const op of OPS) {
+    const args = {
+      state: {}, listProjects: {}, getProject: { id: 'p1' }, listVersions: { projectId: 'p1' }, getVersion: { id: 'p1-v1' }, getText: { id: 'p1-v1' },
+      listPending: { projectId: 'p1' }, selectVersion: { id: 'p1-v2' }, createProject: { name: 'Nuevo' }, addVersion: { projectId: 'p1', instructions: 'nota' },
+      setText: { id: 'p1-v1', text: 'texto' }, addPending: { projectId: 'p1', text: 'tarea' }, setPending: { id: pendingId, done: true, projectId: 'p1' },
+      editPending: { id: pendingId, text: 'tarea 2', projectId: 'p1' }, askAI: ask('hola'),
+    }[op];
+    const x = await hear(op, args, op === 'state' ? TXT.es.data : op === 'askAI' ? TXT.es.ai : null);
+    assert.equal(x.ok, true, `${op}: ${JSON.stringify(x)}`);
+    if (op === 'addPending') pendingId = x.data.id;
+  }
+  for (const op of BLOQUEADAS) assert.equal((await hear(op, {})).error?.code, 'BRIDGE_OP_NOT_ALLOWED', op);
+  await hear('getProject', { id: 'no-existe' });
+  await hear('askAI', {});
+  assert.equal(answers.length, OPS.length + BLOQUEADAS.length + 2, 'se miraron todas las respuestas');
+  assert.equal(aiRequests.length, 1, 'askAI llegó al modelo: lo comprobado sobre su petición no es vacío');
+  for (const secreto of SECRETOS) {
+    for (const [op, json] of answers) assert.equal(json.includes(secreto), false, `${op} devuelve «${secreto}»`);
+    assert.equal(JSON.stringify(aiRequests).includes(secreto), false, `el modelo recibe «${secreto}»`);
+  }
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+// A proxy or compatible server may echo the key in its error, and that message goes to the chat, the copies and the bridge.
+test('T84.28 si el proveedor repite la clave en su error, no llega al puente, al chat guardado ni a la memoria exportada', async () => {
+  const KEY = 'sk-SECRETA-123';
+  const seed = makeDb({ settings: { activeProvider: 'openai', providers: { openai: { key: KEY, model: 'gpt-x' } } } });
+  const { ctx, app, call } = await openBridge({ seed });
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+  const sent = [];
+  await ctx.route('https://api.openai.com/**', (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    sent.push(route.request().headers().authorization);
+    return route.fulfill({ status: 401, headers: cors, contentType: 'application/json', body: JSON.stringify({ error: { message: `Incorrect API key provided: ${KEY}.` } }) });
+  });
+  const p = call('askAI', ask('hola'));
+  assert.equal(await dialog(app), TXT.es.ai);
+  await allow(app);
+  const r = await within(p);
+  assert.deepEqual(sent, [`Bearer ${KEY}`], 'la clave sí se usa en la petición');
+  assert.deepEqual(r.error, { code: 'ai-error', message: 'Incorrect API key provided: ••••••. (HTTP 401)' });
+  const chat = JSON.stringify((await stored(app)).projects);
+  assert.ok(chat.includes('Incorrect API key provided: ••••••.'), 'el error queda en el chat, sin la clave');
+  assert.equal(chat.includes(KEY), false);
+  assert.equal(JSON.stringify(await direct(app, 'exportMemory', { all: true })).includes(KEY), false);
   await ctx.close();
 });

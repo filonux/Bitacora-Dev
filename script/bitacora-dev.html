@@ -2250,6 +2250,8 @@ function syncRewriteBar(){
 }
 
 
+/* A server or proxy may echo the key in its error: it is masked, since that message goes to the chat, the copies and the agent bridge. */
+function maskKey(msg,cfg){const key=providerKey(cfg);return key.length<8?msg:msg.split(key).join('••••••')}
 async function callAI({mode,messages,text,signal,lean}){
   const cfg=getActiveProvider();if(!cfg)return{ok:false,error:t('noProvider')};
   try{
@@ -2260,7 +2262,7 @@ async function callAI({mode,messages,text,signal,lean}){
     else return {ok:false,error:t('providerNotImplemented')};
     if(result.ok&&!String(result.text||'').trim()) return {ok:false,error:t('emptyAiResponse')};
     return result;
-  }catch(e){if(e?.name==='AbortError')throw e;return{ok:false,error:e?.message||String(e)}}
+  }catch(e){if(e?.name==='AbortError')throw e;return{ok:false,error:maskKey(String(e?.message||e),cfg)}}
 }
 function makePrompt({mode,messages,text}){if(messages)return messages;return [{role:'user',content:text||''}]}
 function extractTextParts(value){
@@ -3587,10 +3589,12 @@ window.BitacoraAPI=BitacoraAPI;
    assistant: askAI spends the person's AI model and the assistant can operate the app). While another Dev Log tab is open it lets no
    write through, askAI included: two tabs share the storage and would overwrite each other. Request {type:'bitacora-api', v:1, id, op,
    args}; answer {type:'bitacora-api-result', v:1, id, result}, with the result of BitacoraAPI ({ok,data} or {ok:false,error:{code,message}}).
-   `hello` needs no permission and says {bridge:1, version, operations}. Codes of its own: BRIDGE_OP_NOT_ALLOWED, BRIDGE_DENIED, BRIDGE_AI_DENIED, BRIDGE_OTHER_TAB. */
+   `hello` needs no permission and says {bridge:1, version, operations}. Codes of its own: BRIDGE_OP_NOT_ALLOWED, BRIDGE_DENIED, BRIDGE_AI_DENIED, BRIDGE_OTHER_TAB.
+   Reads that touch nothing on screen: getProject, listVersions, getVersion, getText, listPending, state, listProjects. searchProjects and searchVersions stay out:
+   they type in the search boxes of the person's tab (searchVersions also changes the open project and scrolls), so they are not reads. */
 const AgentBridge=(()=>{
   const HASH='#agent-bridge';
-  const GRANT={state:'data',listProjects:'data',getProject:'data',listPending:'data',selectVersion:'data',createProject:'data',addVersion:'data',setText:'data',addPending:'data',setPending:'data',editPending:'data',askAI:'ai'};
+  const GRANT={state:'data',listProjects:'data',getProject:'data',listVersions:'data',getVersion:'data',getText:'data',listPending:'data',selectVersion:'data',createProject:'data',addVersion:'data',setText:'data',addPending:'data',setPending:'data',editPending:'data',askAI:'ai'};
   const WRITES=['createProject','addVersion','setText','addPending','setPending','editPending','askAI']; // askAI too: its reply can change pending tasks and the app
   const fail=(code,message)=>({ok:false,error:{code,message}});
   const granted={},denied={}; // grant → the origin the person allowed it for / true once refused (a new hello asks again)
